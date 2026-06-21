@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>G'ayrioddiy bozor</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#1a8a3c;--green-light:#eafaf1;--red:#e74c3c;--border:#dfe6e9;--bg:#f5f6fa;--white:#fff;--text:#2d3436;--muted:#636e72;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+.hdr{background:var(--green);color:#fff;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.brand{font-size:15px;font-weight:600}
+.uid{font-size:11px;opacity:.8;margin-top:1px}
+.cart-fab{background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:18px;position:relative}
+.cbadge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;display:none}
+.tabs{display:flex;background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:49px;z-index:99}
+.tab{flex:1;padding:10px 4px;font-size:12px;color:var(--muted);cursor:pointer;text-align:center;border-bottom:2px solid transparent}
+.tab.on{color:var(--green);border-bottom-color:var(--green);font-weight:600}
+.srch{padding:9px 12px;background:var(--white);border-bottom:1px solid var(--border)}
+.srch input{width:100%;padding:7px 11px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--bg)}
+.panel{display:none}
+.panel.on{display:block}
+.firm-hdr{padding:7px 12px 3px;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;background:var(--bg);border-top:1px solid var(--border)}
+.prow{display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid var(--border);gap:8px;background:var(--white)}
+.pinfo{flex:1;min-width:0}
+.pname{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcode{font-size:11px;color:var(--muted);margin-top:1px}
+.pprice{font-size:13px;font-weight:600;color:var(--green);min-width:72px;text-align:right;white-space:nowrap}
+.qc{display:flex;align-items:center;gap:5px}
+.qb{width:28px;height:28px;border-radius:6px;border:1.5px solid var(--green);background:none;color:var(--green);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.qn{font-size:13px;font-weight:600;min-width:18px;text-align:center}
+.abtn{background:var(--green);color:#fff;border:none;border-radius:6px;padding:5px 11px;font-size:12px;cursor:pointer;white-space:nowrap;font-weight:500}
+.citem{display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border);gap:8px;background:var(--white)}
+.cinfo{flex:1;min-width:0}
+.cname{font-size:13px;font-weight:500}
+.cfirm{font-size:11px;color:var(--muted)}
+.ctotal{font-size:13px;font-weight:600;color:var(--green);min-width:72px;text-align:right;white-space:nowrap}
+.delbtn{background:none;border:none;color:var(--red);cursor:pointer;font-size:18px;padding:2px 4px}
+.cfooter{padding:12px;border-top:1px solid var(--border);background:var(--white)}
+.crow{display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px;color:var(--muted)}
+.csum{font-size:17px;font-weight:700;color:var(--green)}
+.hint{font-size:11px;color:var(--muted);margin-bottom:9px;line-height:1.5}
+.obtn{width:100%;padding:13px;background:var(--green);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+.empty{padding:44px 20px;text-align:center;color:var(--muted);font-size:13px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:16px 16px 0 0;padding:20px;width:100%;max-width:480px}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:12px}
+.minp{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;margin-bottom:9px;background:var(--bg)}
+.mrow{display:flex;gap:8px;margin-top:4px}
+.mbtn{flex:1;padding:11px;border-radius:10px;font-size:14px;cursor:pointer;border:none;font-weight:500}
+.mbtn.c{background:var(--bg);color:var(--text)}
+.mbtn.ok{background:var(--green);color:#fff}
+.hist-item{margin:8px 12px;background:var(--white);border-radius:10px;padding:11px 14px;font-size:13px;border:1px solid var(--border)}
+.hist-top{display:flex;justify-content:space-between;margin-bottom:4px}
+.badge{font-size:11px;padding:2px 8px;border-radius:6px;font-weight:500}
+.b-pending{background:#fff3cd;color:#856404}
+.b-approved{background:#d1e7dd;color:#0a5c36}
+.b-rejected{background:#f8d7da;color:#842029}
+.toast{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;z-index:999;text-align:center;min-width:260px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div>
+      <div class="brand">G'ayrioddiy bozor</div>
+      <div class="uid" id="uid-lbl">Загрузка...</div>
+    </div>
+    <button class="cart-fab" onclick="sw('cart')">🛒<span class="cbadge" id="cbadge">0</span></button>
+  </div>
+  <div class="tabs">
+    <div class="tab on" id="t-catalog" onclick="sw('catalog')">📦 Каталог</div>
+    <div class="tab" id="t-cart" onclick="sw('cart')">🛒 Корзина</div>
+    <div class="tab" id="t-history" onclick="sw('history')">📋 История</div>
+  </div>
+  <div class="panel on" id="p-catalog">
+    <div class="srch"><input type="text" id="sinp" placeholder="Поиск товара или код..." oninput="filterP(this.value)"></div>
+    <div id="plist"></div>
+  </div>
+  <div class="panel" id="p-cart">
+    <div id="clist"></div>
+    <div id="cfooter" style="display:none" class="cfooter">
+      <div class="crow"><span>Позиций:</span><span id="ccnt">0 шт.</span></div>
+      <div class="crow"><span>Итого:</span><span class="csum" id="ctotal">0 сум</span></div>
+      <div class="hint">После отправки менеджер проверит заказ и нажмёт Принять. Excel файл уйдёт снабженцам автоматически.</div>
+      <button class="obtn" onclick="openModal()">Отправить на проверку ➤</button>
+    </div>
+  </div>
+  <div class="panel" id="p-history"><div id="hlist"></div></div>
+</div>
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>Подтверждение заказа</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px" id="modal-meta"></p>
+    <input class="minp" id="m-addr" type="text" placeholder="Адрес доставки">
+    <input class="minp" id="m-note" type="text" placeholder="Комментарий (необязательно)">
+    <div class="mrow">
+      <button class="mbtn c" onclick="closeModal()">Отмена</button>
+      <button class="mbtn ok" onclick="submitOrder()">📨 Отправить</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">✅ Заказ отправлен на проверку!</div>
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){ tg.expand(); tg.setHeaderColor("#1a8a3c"); }
+const USER = {
+  id:   tg?.initDataUnsafe?.user?.id   || 0,
+  name: tg?.initDataUnsafe?.user?.first_name || "Гость",
+};
+document.getElementById("uid-lbl").textContent = `ID: ${USER.id} · ${USER.name}`;
+document.getElementById("modal-meta").textContent = `Telegram ID: ${USER.id} · G'ayrioddiy bozor`;
+
+const PRODUCTS = [{"id": "P0001", "firm": "Без категории", "name": "Анчоусы в масле", "code": "1", "price": 0.0, "unit": "уп"}, {"id": "P0002", "firm": "мясо", "name": "Баранья корейка", "code": "2", "price": 125000.0, "unit": "кг"}, {"id": "P0003", "firm": "мясо", "name": "Баранья лента", "code": "3", "price": 0.0, "unit": "кг"}, {"id": "P0004", "firm": "мясо", "name": "Баранья лопатка", "code": "4", "price": 0.0, "unit": "кг"}, {"id": "P0005", "firm": "мясо", "name": "Баранья чарва", "code": "5", "price": 0.0, "unit": "кг"}, {"id": "P0006", "firm": "мясо", "name": "Бастурма", "code": "6", "price": 50000.0, "unit": "кг"}, {"id": "P0007", "firm": "мясо", "name": "Говядина бон-филе", "code": "7", "price": 0.0, "unit": "кг"}, {"id": "P0008", "firm": "мясо", "name": "Говядина конт филе", "code": "8", "price": 0.0, "unit": "кг"}, {"id": "P0009", "firm": "мясо", "name": "Говядина копченая", "code": "9", "price": 0.0, "unit": "кг"}, {"id": "P0010", "firm": "мясо", "name": "Говядина сарпанжа", "code": "10", "price": 0.0, "unit": "кг"}, {"id": "P0011", "firm": "мясо", "name": "Говядина шапок", "code": "11", "price": 0.0, "unit": "кг"}, {"id": "P0012", "firm": "мясо", "name": "Говяжьи кости", "code": "12", "price": 0.0, "unit": "кг"}, {"id": "P0013", "firm": "мясо", "name": "Говяжьи ребра", "code": "13", "price": 0.0, "unit": "кг"}, {"id": "P0014", "firm": "мясо", "name": "Говяжья качалка", "code": "14", "price": 0.0, "unit": "кг"}, {"id": "P0015", "firm": "мясо", "name": "Говяжья печень", "code": "15", "price": 0.0, "unit": "кг"}, {"id": "P0016", "firm": "мясо", "name": "Говяжья чарва", "code": "16", "price": 0.0, "unit": "кг"}, {"id": "P0017", "firm": "мясо", "name": "Думба", "code": "17", "price": 0.0, "unit": "кг"}, {"id": "P0018", "firm": "мясо", "name": "Икра красная", "code": "18", "price": 0.0, "unit": "кг"}, {"id": "P0019", "firm": "мясо", "name": "Индейка копченная", "code": "19", "price": 0.0, "unit": "п"}, {"id": "P0020", "firm": "мясо", "name": "Казы", "code": "20", "price": 75000.0, "unit": "п"}, {"id": "P0021", "firm": "мясо", "name": "Казы куриное", "code": "21", "price": 0.0, "unit": "п"}, {"id": "P0022", "firm": "мясо", "name": "Колбаса сырокопчёная", "code": "22", "price": 0.0, "unit": "п"}, {"id": "P0023", "firm": "морепродукты", "name": "Крабовые палочки", "code": "23", "price": 0.0, "unit": "п"}, {"id": "P0024", "firm": "морепродукты", "name": "Креветки б/г 16/20", "code": "24", "price": 0.0, "unit": "кг"}, {"id": "P0025", "firm": "морепродукты", "name": "Куриная голень", "code": "25", "price": 0.0, "unit": "кг"}, {"id": "P0026", "firm": "морепродукты", "name": "Куриное филе", "code": "26", "price": 0.0, "unit": "кг"}, {"id": "P0027", "firm": "морепродукты", "name": "Куриные крылья", "code": "27", "price": 0.0, "unit": "кг"}, {"id": "P0028", "firm": "морепродукты", "name": "Рыба дорадо с/м", "code": "28", "price": 0.0, "unit": "шт"}, {"id": "P0029", "firm": "морепродукты", "name": "Рыба масляная х/к", "code": "29", "price": 0.0, "unit": "кг"}, {"id": "P0030", "firm": "морепродукты", "name": "Рыба сазан тушка", "code": "30", "price": 0.0, "unit": "кг"}, {"id": "P0031", "firm": "морепродукты", "name": "Рыба семга с/с", "code": "31", "price": 0.0, "unit": "кг"}, {"id": "P0032", "firm": "морепродукты", "name": "Рыба семга филе с/м", "code": "32", "price": 0.0, "unit": "кг"}, {"id": "P0033", "firm": "морепродукты", "name": "Рыба семга х/к", "code": "33", "price": 0.0, "unit": "кг"}, {"id": "P0034", "firm": "морепродукты", "name": "Рыба сибас с/м", "code": "34", "price": 0.0, "unit": "шт"}, {"id": "P0035", "firm": "морепродукты", "name": "Рыба скумбрия с/м", "code": "35", "price": 0.0, "unit": "кг"}, {"id": "P0036", "firm": "морепродукты", "name": "Рыба скумбрия х/к", "code": "36", "price": 0.0, "unit": "кг"}, {"id": "P0037", "firm": "морепродукты", "name": "Рыба сом копченый х/к", "code": "37", "price": 0.0, "unit": "кг"}, {"id": "P0038", "firm": "морепродукты", "name": "Рыба судак тушка", "code": "38", "price": 0.0, "unit": "кг"}, {"id": "P0039", "firm": "морепродукты", "name": "Рыба форель тушка", "code": "39", "price": 0.0, "unit": "кг"}, {"id": "P0040", "firm": "морепродукты", "name": "Рыба форель филе с/м", "code": "40", "price": 0.0, "unit": "кг"}, {"id": "P0041", "firm": "морепродукты", "name": "Сельдь филе", "code": "41", "price": 0.0, "unit": "кг"}, {"id": "P0042", "firm": "морепродукты", "name": "Стейк Рибай", "code": "42", "price": 0.0, "unit": "кг"}, {"id": "P0043", "firm": "морепродукты", "name": "Стейк Тибон", "code": "43", "price": 0.0, "unit": "кг"}, {"id": "P0044", "firm": "морепродукты", "name": "Язык говяжий (вакуум/уп)", "code": "44", "price": 0.0, "unit": "кг"}, {"id": "P0045", "firm": "морепродукты", "name": "Яйца перепелиные", "code": "45", "price": 0.0, "unit": "шт"}, {"id": "P0046", "firm": "морепродукты", "name": "Яйцо куриное", "code": "46", "price": 0.0, "unit": "шт"}, {"id": "P0047", "firm": "морепродукты", "name": "Куриное бедро", "code": "47", "price": 0.0, "unit": "кг"}, {"id": "P0048", "firm": "морепродукты", "name": "Курица тушка", "code": "48", "price": 0.0, "unit": "кг"}, {"id": "P0054", "firm": "морепродукты", "name": "Каймак", "code": "54", "price": 0.0, "unit": "л"}, {"id": "P0055", "firm": "морепродукты", "name": "Кефир", "code": "55", "price": 0.0, "unit": "л"}, {"id": "P0056", "firm": "морепродукты", "name": "Молоко 3,2%", "code": "56", "price": 0.0, "unit": "л"}, {"id": "P0057", "firm": "морепродукты", "name": "Сливки 35%", "code": "57", "price": 0.0, "unit": "л"}, {"id": "P0058", "firm": "морепродукты", "name": "Сметана", "code": "58", "price": 0.0, "unit": "л"}, {"id": "P0059", "firm": "морепродукты", "name": "Сыр Hochland", "code": "59", "price": 0.0, "unit": "кг"}, {"id": "P0060", "firm": "морепродукты", "name": "Сыр виола", "code": "60", "price": 0.0, "unit": "кг"}, {"id": "P0061", "firm": "морепродукты", "name": "Сыр Гауда", "code": "61", "price": 0.0, "unit": "кг"}, {"id": "P0062", "firm": "морепродукты", "name": "Сыр Дор Блю", "code": "62", "price": 0.0, "unit": "кг"}, {"id": "P0063", "firm": "морепродукты", "name": "Сыр камамбер", "code": "63", "price": 0.0, "unit": "кг"}, {"id": "P0064", "firm": "морепродукты", "name": "Сыр креметта", "code": "64", "price": 0.0, "unit": "кг"}, {"id": "P0065", "firm": "морепродукты", "name": "Сыр ламбер", "code": "65", "price": 0.0, "unit": "кг"}, {"id": "P0066", "firm": "морепродукты", "name": "Сыр моцарелла", "code": "66", "price": 0.0, "unit": "кг"}, {"id": "P0067", "firm": "морепродукты", "name": "Сыр Пармезан джугас", "code": "67", "price": 0.0, "unit": "кг"}, {"id": "P0068", "firm": "морепродукты", "name": "Сыр сваля", "code": "68", "price": 0.0, "unit": "кг"}, {"id": "P0069", "firm": "морепродукты", "name": "Сыр страчетелла", "code": "69", "price": 0.0, "unit": "кг"}, {"id": "P0070", "firm": "морепродукты", "name": "Сыр сулугуни", "code": "70", "price": 0.0, "unit": "кг"}, {"id": "P0071", "firm": "морепродукты", "name": "Сыр фетакса", "code": "71", "price": 0.0, "unit": "кг"}, {"id": "P0072", "firm": "морепродукты", "name": "Сыр ханский", "code": "72", "price": 0.0, "unit": "кг"}, {"id": "P0073", "firm": "морепродукты", "name": "Сыр эмир", "code": "73", "price": 0.0, "unit": "кг"}, {"id": "P0074", "firm": "морепродукты", "name": "Сюзьма", "code": "74", "price": 0.0, "unit": "кг"}, {"id": "P0075", "firm": "морепродукты", "name": "Брынза", "code": "75", "price": 0.0, "unit": "кг"}, {"id": "P0083", "firm": "морепродукты", "name": "Баклажаны", "code": "83", "price": 0.0, "unit": "кг"}, {"id": "P0084", "firm": "морепродукты", "name": "Брокколи", "code": "84", "price": 0.0, "unit": "кг"}, {"id": "P0085", "firm": "морепродукты", "name": "Грибы шампиньоны", "code": "85", "price": 0.0, "unit": "кг"}, {"id": "P0086", "firm": "морепродукты", "name": "Кабачки", "code": "86", "price": 0.0, "unit": "кг"}, {"id": "P0087", "firm": "морепродукты", "name": "Капуста б/к", "code": "87", "price": 0.0, "unit": "кг"}, {"id": "P0088", "firm": "морепродукты", "name": "Капуста квашеная", "code": "88", "price": 0.0, "unit": "кг"}, {"id": "P0089", "firm": "морепродукты", "name": "Капуста пекинская", "code": "89", "price": 0.0, "unit": "кг"}, {"id": "P0090", "firm": "морепродукты", "name": "Капуста по-армянски", "code": "90", "price": 0.0, "unit": "кг"}, {"id": "P0091", "firm": "морепродукты", "name": "Капуста цветная", "code": "91", "price": 0.0, "unit": "кг"}, {"id": "P0092", "firm": "морепродукты", "name": "Картофель", "code": "92", "price": 0.0, "unit": "кг"}, {"id": "P0093", "firm": "морепродукты", "name": "Картофель Айдахо", "code": "93", "price": 0.0, "unit": "кг"}, {"id": "P0094", "firm": "морепродукты", "name": "Картофель молодой", "code": "94", "price": 0.0, "unit": "кг"}, {"id": "P0095", "firm": "морепродукты", "name": "Кукурузные початки", "code": "95", "price": 0.0, "unit": "кг"}, {"id": "P0096", "firm": "морепродукты", "name": "Лук репчатый", "code": "96", "price": 0.0, "unit": "кг"}, {"id": "P0097", "firm": "морепродукты", "name": "Лук репчатый красный", "code": "97", "price": 0.0, "unit": "кг"}, {"id": "P0098", "firm": "морепродукты", "name": "Морковь красная", "code": "98", "price": 0.0, "unit": "кг"}, {"id": "P0099", "firm": "морепродукты", "name": "Огурцы свежие", "code": "99", "price": 0.0, "unit": "кг"}, {"id": "P0100", "firm": "морепродукты", "name": "Перец болгарский красный", "code": "100", "price": 0.0, "unit": "кг"}, {"id": "P0101", "firm": "морепродукты", "name": "Перец болгарский желтый", "code": "101", "price": 0.0, "unit": "кг"}, {"id": "P0102", "firm": "морепродукты", "name": "Перец болгарский зеленый", "code": "102", "price": 0.0, "unit": "кг"}, {"id": "P0103", "firm": "морепродукты", "name": "Перец стручковый", "code": "103", "price": 0.0, "unit": "кг"}, {"id": "P0104", "firm": "морепродукты", "name": "Помидоры красные", "code": "104", "price": 0.0, "unit": "кг"}, {"id": "P0105", "firm": "морепродукты", "name": "Помидоры розовые", "code": "105", "price": 0.0, "unit": "кг"}, {"id": "P0106", "firm": "морепродукты", "name": "Помидоры черри красные", "code": "106", "price": 0.0, "unit": "кг"}, {"id": "P0107", "firm": "морепродукты", "name": "Редиска", "code": "107", "price": 0.0, "unit": "кг"}, {"id": "P0108", "firm": "морепродукты", "name": "Тыква", "code": "108", "price": 0.0, "unit": "кг"}, {"id": "P0109", "firm": "морепродукты", "name": "Чеснок свежий очищенный", "code": "109", "price": 0.0, "unit": "кг"}, {"id": "P0110", "firm": "морепродукты", "name": "Дайкон", "code": "110", "price": 0.0, "unit": "шт"}, {"id": "P0111", "firm": "морепродукты", "name": "Морковь желтая", "code": "111", "price": 0.0, "unit": "шт"}, {"id": "P0116", "firm": "морепродукты", "name": "Авокадо", "code": "116", "price": 0.0, "unit": "кг"}, {"id": "P0117", "firm": "морепродукты", "name": "Апельсины", "code": "117", "price": 0.0, "unit": "кг"}, {"id": "P0118", "firm": "морепродукты", "name": "Бананы", "code": "118", "price": 0.0, "unit": "кг"}, {"id": "P0119", "firm": "морепродукты", "name": "Голубика свежая (импорт)", "code": "119", "price": 0.0, "unit": "кг"}, {"id": "P0120", "firm": "морепродукты", "name": "Голубика свежая (местная)", "code": "120", "price": 0.0, "unit": "кг"}, {"id": "P0121", "firm": "морепродукты", "name": "Гранат", "code": "121", "price": 0.0, "unit": "кг"}, {"id": "P0122", "firm": "морепродукты", "name": "Груши", "code": "122", "price": 0.0, "unit": "кг"}, {"id": "P0123", "firm": "морепродукты", "name": "Киви", "code": "123", "price": 0.0, "unit": "кг"}, {"id": "P0124", "firm": "морепродукты", "name": "Клубника свежая", "code": "124", "price": 0.0, "unit": "кг"}, {"id": "P0125", "firm": "морепродукты", "name": "Клюква с/м", "code": "125", "price": 0.0, "unit": "кг"}, {"id": "P0126", "firm": "морепродукты", "name": "Курага", "code": "126", "price": 0.0, "unit": "кг"}, {"id": "P0127", "firm": "морепродукты", "name": "Лайм свежий", "code": "127", "price": 0.0, "unit": "кг"}, {"id": "P0128", "firm": "морепродукты", "name": "Лимон свежий", "code": "128", "price": 0.0, "unit": "кг"}, {"id": "P0129", "firm": "морепродукты", "name": "Малина свежая", "code": "129", "price": 0.0, "unit": "кг"}, {"id": "P0130", "firm": "морепродукты", "name": "Маслина с/м", "code": "130", "price": 0.0, "unit": "кг"}, {"id": "P0131", "firm": "морепродукты", "name": "Облепиха с/м", "code": "131", "price": 0.0, "unit": "кг"}, {"id": "P0132", "firm": "морепродукты", "name": "Цукаты", "code": "132", "price": 0.0, "unit": "кг"}, {"id": "P0133", "firm": "морепродукты", "name": "Чернослив б/к", "code": "133", "price": 0.0, "unit": "кг"}, {"id": "P0134", "firm": "морепродукты", "name": "Яблоки зеленые", "code": "134", "price": 0.0, "unit": "кг"}, {"id": "P0135", "firm": "морепродукты", "name": "Яблоки красные", "code": "135", "price": 0.0, "unit": "кг"}, {"id": "P0136", "firm": "морепродукты", "name": "Яблоки", "code": "136", "price": 0.0, "unit": "кг"}, {"id": "P0137", "firm": "морепродукты", "name": "Виноград", "code": "137", "price": 0.0, "unit": "кг"}, {"id": "P0141", "firm": "морепродукты", "name": "Бакалея/Прочее", "code": "141", "price": 0.0, "unit": "шт"}, {"id": "P0142", "firm": "морепродукты", "name": "Аджика", "code": "142", "price": 0.0, "unit": "шт"}, {"id": "P0143", "firm": "морепродукты", "name": "Горошек консервированный", "code": "143", "price": 0.0, "unit": "шт"}, {"id": "P0144", "firm": "морепродукты", "name": "Грибы шампиньоны маринованные", "code": "144", "price": 0.0, "unit": "кг"}, {"id": "P0145", "firm": "морепродукты", "name": "Джем в ассортименте", "code": "145", "price": 0.0, "unit": "шт"}, {"id": "P0146", "firm": "морепродукты", "name": "Каперсы маринованные", "code": "146", "price": 0.0, "unit": "шт"}, {"id": "P0147", "firm": "морепродукты", "name": "Кетчуп хайнз 800гр", "code": "147", "price": 0.0, "unit": "шт"}, {"id": "P0148", "firm": "морепродукты", "name": "Кетчуп", "code": "148", "price": 0.0, "unit": "шт"}, {"id": "P0149", "firm": "морепродукты", "name": "Крупа гречка", "code": "149", "price": 0.0, "unit": "кг"}, {"id": "P0150", "firm": "морепродукты", "name": "Крупа манная", "code": "150", "price": 0.0, "unit": "кг"}, {"id": "P0151", "firm": "морепродукты", "name": "Крупа овсянка", "code": "151", "price": 0.0, "unit": "кг"}, {"id": "P0152", "firm": "морепродукты", "name": "Крупа чечевица оранжевая", "code": "152", "price": 0.0, "unit": "кг"}, {"id": "P0153", "firm": "морепродукты", "name": "Кукуруза консервированная", "code": "153", "price": 0.0, "unit": "кг"}, {"id": "P0154", "firm": "морепродукты", "name": "Лапша мочёнка", "code": "154", "price": 0.0, "unit": "кг"}, {"id": "P0155", "firm": "морепродукты", "name": "Лапша Угра 450гр", "code": "155", "price": 0.0, "unit": "шт"}, {"id": "P0156", "firm": "морепродукты", "name": "Лук Анзурский маринованный", "code": "156", "price": 0.0, "unit": "шт"}, {"id": "P0157", "firm": "морепродукты", "name": "Майонез  800гр", "code": "157", "price": 0.0, "unit": "шт"}, {"id": "P0158", "firm": "морепродукты", "name": "Макароны пенне", "code": "158", "price": 0.0, "unit": "кг"}, {"id": "P0159", "firm": "морепродукты", "name": "Макароны спагетти", "code": "159", "price": 0.0, "unit": "кг"}, {"id": "P0160", "firm": "морепродукты", "name": "Макароны фетучини", "code": "160", "price": 0.0, "unit": "кг"}, {"id": "P0161", "firm": "морепродукты", "name": "Маргарин", "code": "161", "price": 0.0, "unit": "кг"}, {"id": "P0162", "firm": "морепродукты", "name": "Масло для фритюра", "code": "162", "price": 0.0, "unit": "л"}, {"id": "P0163", "firm": "морепродукты", "name": "Масло кунжутное", "code": "163", "price": 0.0, "unit": "л"}, {"id": "P0164", "firm": "морепродукты", "name": "Масло льняное", "code": "164", "price": 0.0, "unit": "л"}, {"id": "P0165", "firm": "морепродукты", "name": "Масло оливковое", "code": "165", "price": 0.0, "unit": "л"}, {"id": "P0166", "firm": "морепродукты", "name": "Масло подсолнечное", "code": "166", "price": 0.0, "unit": "л"}, {"id": "P0167", "firm": "морепродукты", "name": "Масло сливочное", "code": "167", "price": 0.0, "unit": "кг"}, {"id": "P0168", "firm": "морепродукты", "name": "Масло хлопковое", "code": "168", "price": 0.0, "unit": "л"}, {"id": "P0169", "firm": "морепродукты", "name": "Маш", "code": "169", "price": 0.0, "unit": "кг"}, {"id": "P0170", "firm": "морепродукты", "name": "Мед", "code": "170", "price": 0.0, "unit": "кг"}, {"id": "P0171", "firm": "морепродукты", "name": "Мука пшеничная", "code": "171", "price": 0.0, "unit": "кг"}, {"id": "P0172", "firm": "морепродукты", "name": "Мука темпура", "code": "172", "price": 0.0, "unit": "кг"}, {"id": "P0173", "firm": "морепродукты", "name": "Огурцы маринованные", "code": "173", "price": 0.0, "unit": "б"}, {"id": "P0174", "firm": "морепродукты", "name": "Маслины", "code": "174", "price": 0.0, "unit": "шт"}, {"id": "P0175", "firm": "морепродукты", "name": "Оливки", "code": "175", "price": 0.0, "unit": "шт"}, {"id": "P0176", "firm": "морепродукты", "name": "Орехи грецкие очищенные", "code": "176", "price": 0.0, "unit": "кг"}, {"id": "P0177", "firm": "морепродукты", "name": "Орехи кедровые очищенные", "code": "177", "price": 0.0, "unit": "кг"}, {"id": "P0178", "firm": "морепродукты", "name": "Паста томатная", "code": "178", "price": 0.0, "unit": "кг"}, {"id": "P0179", "firm": "морепродукты", "name": "Перец дунганский маринованный (цицак)", "code": "179", "price": 0.0, "unit": "шт"}, {"id": "P0180", "firm": "морепродукты", "name": "Помидоры маринованные", "code": "180", "price": 0.0, "unit": "б"}, {"id": "P0181", "firm": "морепродукты", "name": "Рис лазер", "code": "181", "price": 0.0, "unit": "кг"}, {"id": "P0182", "firm": "морепродукты", "name": "Семена кунжута белые", "code": "182", "price": 0.0, "unit": "кг"}, {"id": "P0183", "firm": "морепродукты", "name": "Семена кунжута черные", "code": "183", "price": 0.0, "unit": "кг"}, {"id": "P0184", "firm": "морепродукты", "name": "Сухари панировочные", "code": "184", "price": 0.0, "unit": "кг"}, {"id": "P0185", "firm": "морепродукты", "name": "Фасоль красная консервированная", "code": "185", "price": 0.0, "unit": "шт"}, {"id": "P0186", "firm": "морепродукты", "name": "Фри картофельное", "code": "186", "price": 0.0, "unit": "кг"}, {"id": "P0187", "firm": "морепродукты", "name": "Чеснок маринованный", "code": "187", "price": 0.0, "unit": "кг"}, {"id": "P0188", "firm": "морепродукты", "name": "Семечки тыквенные очищенные", "code": "188", "price": 0.0, "unit": "кг"}, {"id": "P0189", "firm": "морепродукты", "name": "Грибы опята маринованные", "code": "189", "price": 0.0, "unit": "кг"}, {"id": "P0190", "firm": "морепродукты", "name": "Грибы маслята маринованные", "code": "190", "price": 0.0, "unit": "кг"}, {"id": "P0193", "firm": "морепродукты", "name": "Соусы", "code": "193", "price": 0.0, "unit": "шт"}, {"id": "P0194", "firm": "морепродукты", "name": "Горчица зернистая", "code": "194", "price": 0.0, "unit": "кг"}, {"id": "P0195", "firm": "морепродукты", "name": "Горчица", "code": "195", "price": 0.0, "unit": "кг"}, {"id": "P0196", "firm": "морепродукты", "name": "Сок томатный (кухня)", "code": "196", "price": 0.0, "unit": "кг"}, {"id": "P0197", "firm": "морепродукты", "name": "Соус гранатовый", "code": "197", "price": 0.0, "unit": "кг"}, {"id": "P0198", "firm": "морепродукты", "name": "Соус соевый", "code": "198", "price": 0.0, "unit": "кг"}, {"id": "P0199", "firm": "морепродукты", "name": "Соус чили", "code": "199", "price": 0.0, "unit": "кг"}, {"id": "P0200", "firm": "морепродукты", "name": "Соус чили сладкий Aroy-D", "code": "200", "price": 0.0, "unit": "шт"}, {"id": "P0201", "firm": "морепродукты", "name": "Соус-крем бальзамик", "code": "201", "price": 0.0, "unit": "шт"}, {"id": "P0202", "firm": "морепродукты", "name": "Уксус 70%", "code": "202", "price": 0.0, "unit": "шт"}, {"id": "P0203", "firm": "морепродукты", "name": "Уксус бальзамик", "code": "203", "price": 0.0, "unit": "шт"}, {"id": "P0204", "firm": "морепродукты", "name": "Уксус винный", "code": "204", "price": 0.0, "unit": "шт"}, {"id": "P0205", "firm": "морепродукты", "name": "Уксус столовый 9%", "code": "205", "price": 0.0, "unit": "шт"}, {"id": "P0206", "firm": "морепродукты", "name": "Уксус яблочный", "code": "206", "price": 0.0, "unit": "шт"}, {"id": "P0207", "firm": "морепродукты", "name": "Хрен", "code": "207", "price": 0.0, "unit": "шт"}, {"id": "P0211", "firm": "морепродукты", "name": "Специи", "code": "211", "price": 0.0, "unit": "шт"}, {"id": "P0212", "firm": "морепродукты", "name": "Ванилин", "code": "212", "price": 0.0, "unit": "кг"}, {"id": "P0213", "firm": "морепродукты", "name": "Дым жидкий", "code": "213", "price": 0.0, "unit": "кг"}, {"id": "P0214", "firm": "морепродукты", "name": "Корица молотая", "code": "214", "price": 0.0, "unit": "кг"}, {"id": "P0215", "firm": "морепродукты", "name": "Корица палочки", "code": "215", "price": 0.0, "unit": "кг"}, {"id": "P0216", "firm": "морепродукты", "name": "Крахмал кукурузный", "code": "216", "price": 0.0, "unit": "кг"}, {"id": "P0217", "firm": "морепродукты", "name": "Приправа Dashid", "code": "217", "price": 0.0, "unit": "кг"}, {"id": "P0218", "firm": "морепродукты", "name": "Приправа ассорти?", "code": "218", "price": 0.0, "unit": "кг"}, {"id": "P0219", "firm": "морепродукты", "name": "Приправа вегета", "code": "219", "price": 0.0, "unit": "кг"}, {"id": "P0220", "firm": "морепродукты", "name": "Приправа для говядины", "code": "220", "price": 0.0, "unit": "кг"}, {"id": "P0221", "firm": "морепродукты", "name": "Приправа для грибов", "code": "221", "price": 0.0, "unit": "кг"}, {"id": "P0222", "firm": "морепродукты", "name": "Приправа для курицы", "code": "222", "price": 0.0, "unit": "кг"}, {"id": "P0223", "firm": "морепродукты", "name": "Приправа для лагмана", "code": "223", "price": 0.0, "unit": "кг"}, {"id": "P0224", "firm": "морепродукты", "name": "Приправа для рыбы", "code": "224", "price": 0.0, "unit": "кг"}, {"id": "P0225", "firm": "морепродукты", "name": "Приправа овощная", "code": "225", "price": 0.0, "unit": "кг"}, {"id": "P0226", "firm": "морепродукты", "name": "Приправа хмели-сунели", "code": "226", "price": 0.0, "unit": "кг"}, {"id": "P0227", "firm": "морепродукты", "name": "Пудра сахарная", "code": "227", "price": 0.0, "unit": "кг"}, {"id": "P0228", "firm": "морепродукты", "name": "Сахар песок", "code": "228", "price": 0.0, "unit": "кг"}, {"id": "P0229", "firm": "морепродукты", "name": "Сода пищевая", "code": "229", "price": 0.0, "unit": "кг"}, {"id": "P0230", "firm": "морепродукты", "name": "Специя бадьян", "code": "230", "price": 0.0, "unit": "кг"}, {"id": "P0231", "firm": "морепродукты", "name": "Специя гвоздика", "code": "231", "price": 0.0, "unit": "кг"}, {"id": "P0232", "firm": "морепродукты", "name": "Специя зира", "code": "232", "price": 0.0, "unit": "кг"}, {"id": "P0233", "firm": "морепродукты", "name": "Специя кардамон", "code": "233", "price": 0.0, "unit": "кг"}, {"id": "P0234", "firm": "морепродукты", "name": "Специя кориандр зерна", "code": "234", "price": 0.0, "unit": "кг"}, {"id": "P0235", "firm": "морепродукты", "name": "Специя кориандр молотый", "code": "235", "price": 0.0, "unit": "кг"}, {"id": "P0236", "firm": "морепродукты", "name": "Специя куркума", "code": "236", "price": 0.0, "unit": "кг"}, {"id": "P0237", "firm": "морепродукты", "name": "Специя лавровый лист", "code": "237", "price": 0.0, "unit": "кг"}, {"id": "P0238", "firm": "морепродукты", "name": "Специя Орегано", "code": "238", "price": 0.0, "unit": "кг"}, {"id": "P0239", "firm": "морепродукты", "name": "Специя паприка", "code": "239", "price": 0.0, "unit": "кг"}, {"id": "P0240", "firm": "морепродукты", "name": "Специя перец красный", "code": "240", "price": 0.0, "unit": "кг"}, {"id": "P0241", "firm": "морепродукты", "name": "Специя перец черный горошек", "code": "241", "price": 0.0, "unit": "кг"}, {"id": "P0242", "firm": "морепродукты", "name": "Специя перец черный молотый", "code": "242", "price": 0.0, "unit": "кг"}, {"id": "P0243", "firm": "морепродукты", "name": "Специя соль поваренная мелкая", "code": "243", "price": 0.0, "unit": "кг"}, {"id": "P0244", "firm": "морепродукты", "name": "Специя соль поваренная крупная", "code": "244", "price": 0.0, "unit": "кг"}, {"id": "P0245", "firm": "морепродукты", "name": "Специя яними", "code": "245", "price": 0.0, "unit": "кг"}, {"id": "P0246", "firm": "морепродукты", "name": "Чабрец", "code": "246", "price": 0.0, "unit": "кг"}, {"id": "P0247", "firm": "морепродукты", "name": "Тимьян молотый", "code": "247", "price": 0.0, "unit": "кг"}, {"id": "P0248", "firm": "морепродукты", "name": "Розмарин молотый", "code": "248", "price": 0.0, "unit": "кг"}, {"id": "P0252", "firm": "морепродукты", "name": "Зелень", "code": "252", "price": 0.0, "unit": "шт"}, {"id": "P0253", "firm": "морепродукты", "name": "Базилик свежий", "code": "253", "price": 0.0, "unit": "кг"}, {"id": "P0254", "firm": "морепродукты", "name": "Зелень Укроп", "code": "254", "price": 0.0, "unit": "кг"}, {"id": "P0255", "firm": "морепродукты", "name": "Зелень Петрушка", "code": "255", "price": 0.0, "unit": "кг"}, {"id": "P0256", "firm": "морепродукты", "name": "Зелень Петрушка", "code": "256", "price": 0.0, "unit": "кг"}, {"id": "P0257", "firm": "морепродукты", "name": "Зелень Сельдерей", "code": "257", "price": 0.0, "unit": "кг"}, {"id": "P0258", "firm": "морепродукты", "name": "Зелень Кинза", "code": "258", "price": 0.0, "unit": "кг"}, {"id": "P0259", "firm": "морепродукты", "name": "Лук зеленый", "code": "259", "price": 0.0, "unit": "кг"}, {"id": "P0260", "firm": "морепродукты", "name": "Лук-шнитт (барашек)", "code": "260", "price": 0.0, "unit": "кг"}, {"id": "P0261", "firm": "морепродукты", "name": "Мята свежая", "code": "261", "price": 0.0, "unit": "кг"}, {"id": "P0262", "firm": "морепродукты", "name": "Розмарин свежий", "code": "262", "price": 0.0, "unit": "кг"}, {"id": "P0263", "firm": "морепродукты", "name": "Руккола", "code": "263", "price": 0.0, "unit": "кг"}, {"id": "P0264", "firm": "морепродукты", "name": "Салатный лист Айсберг", "code": "264", "price": 0.0, "unit": "кг"}, {"id": "P0265", "firm": "морепродукты", "name": "Салатный лист Латук", "code": "265", "price": 0.0, "unit": "кг"}, {"id": "P0266", "firm": "морепродукты", "name": "Салатный лист Лолло Россо", "code": "266", "price": 0.0, "unit": "кг"}, {"id": "P0267", "firm": "морепродукты", "name": "Тимьян свежий", "code": "267", "price": 0.0, "unit": "кг"}, {"id": "P0268", "firm": "морепродукты", "name": "Чеснок зеленый", "code": "268", "price": 0.0, "unit": "кг"}, {"id": "P0273", "firm": "морепродукты", "name": "Хлеб/Выпечка", "code": "273", "price": 0.0, "unit": "шт"}, {"id": "P0274", "firm": "морепродукты", "name": "Булочка для бургера", "code": "274", "price": 0.0, "unit": "шт"}, {"id": "P0275", "firm": "морепродукты", "name": "Лаваш", "code": "275", "price": 0.0, "unit": "шт"}, {"id": "P0276", "firm": "морепродукты", "name": "Хлеб багет", "code": "276", "price": 0.0, "unit": "шт"}, {"id": "P0277", "firm": "морепродукты", "name": "Хлеб Бородинский", "code": "277", "price": 0.0, "unit": "шт"}, {"id": "P0278", "firm": "морепродукты", "name": "Хлеб тостерный", "code": "278", "price": 0.0, "unit": "шт"}, {"id": "P0279", "firm": "морепродукты", "name": "Тарталетки", "code": "279", "price": 0.0, "unit": "шт"}];
+
+let cart = {}, srchQ = "", orders = [], curTab = "catalog";
+
+function fmt(n){ return n > 0 ? Math.round(n).toLocaleString("ru-RU") + " сум" : "—"; }
+function uid(){ return "ORD-" + Date.now().toString().slice(-6); }
+function now(){ return new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
+
+function renderCatalog(){
+  const list = document.getElementById("plist");
+  const q = srchQ.toLowerCase();
+  const filtered = PRODUCTS.filter(p =>
+    !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || p.firm.toLowerCase().includes(q)
+  );
+  let html = "", prev = null;
+  filtered.forEach(p => {
+    if(p.firm !== prev){ html += `<div class="firm-hdr">${p.firm}</div>`; prev = p.firm; }
+    const qty = cart[p.id]?.qty || 0;
+    html += `<div class="prow">
+      <div class="pinfo">
+        <div class="pname">${p.name}</div>
+        <div class="pcode">${p.code} · ${p.unit}</div>
+      </div>
+      <div class="pprice">${fmt(p.price)}</div>
+      ${qty > 0
+        ? `<div class="qc">
+            <button class="qb" onclick="cq('${p.id}',-1)">−</button>
+            <span class="qn">${qty}</span>
+            <button class="qb" onclick="cq('${p.id}',1)">+</button>
+           </div>`
+        : `<button class="abtn" onclick="add('${p.id}')">+ Добавить</button>`}
+    </div>`;
+  });
+  if(!filtered.length) html = `<div class="empty">Ничего не найдено</div>`;
+  list.innerHTML = html;
+}
+
+function filterP(q){ srchQ = q; renderCatalog(); }
+
+function add(id){
+  const p = PRODUCTS.find(x => x.id === id);
+  if(!p) return;
+  cart[id] = {...p, qty: 1};
+  badge(); renderCatalog();
+}
+function cq(id, d){
+  if(!cart[id]) return;
+  cart[id].qty += d;
+  if(cart[id].qty <= 0) delete cart[id];
+  badge(); renderCatalog();
+  if(curTab === "cart") renderCart();
+}
+function badge(){
+  const t = Object.values(cart).reduce((s,x) => s+x.qty, 0);
+  const b = document.getElementById("cbadge");
+  b.textContent = t;
+  b.style.display = t > 0 ? "flex" : "none";
+}
+
+function renderCart(){
+  const items = Object.values(cart);
+  const el = document.getElementById("clist");
+  const ft = document.getElementById("cfooter");
+  if(!items.length){
+    el.innerHTML = `<div class="empty">🛒<br><br>Корзина пуста.<br>Добавьте товары из каталога.</div>`;
+    ft.style.display = "none"; return;
+  }
+  let html = "", total = 0, count = 0;
+  items.forEach(p => {
+    const line = p.price * p.qty; total += line; count += p.qty;
+    html += `<div class="citem">
+      <div class="cinfo">
+        <div class="cname">${p.name}</div>
+        <div class="cfirm">${p.firm} · ${p.code}</div>
+        <div class="qc" style="margin-top:5px">
+          <button class="qb" onclick="cq('${p.id}',-1)">−</button>
+          <span class="qn">${p.qty}</span>
+          <button class="qb" onclick="cq('${p.id}',1)">+</button>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="ctotal">${fmt(line)}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${fmt(p.price)}/${p.unit}</div>
+        <button class="delbtn" onclick="cq('${p.id}',-999)">🗑</button>
+      </div>
+    </div>`;
+  });
+  el.innerHTML = html;
+  document.getElementById("ccnt").textContent = count + " шт.";
+  document.getElementById("ctotal").textContent = fmt(total);
+  ft.style.display = "block";
+}
+
+function renderHistory(){
+  const el = document.getElementById("hlist");
+  if(!orders.length){
+    el.innerHTML = `<div class="empty">📋<br><br>История заказов пуста.</div>`; return;
+  }
+  let html = "";
+  orders.slice().reverse().forEach(o => {
+    const sc = o.status==="approved"?"b-approved":o.status==="rejected"?"b-rejected":"b-pending";
+    const sl = o.status==="approved"?"✅ Принят":o.status==="rejected"?"❌ Отклонён":"⏳ На проверке";
+    html += `<div class="hist-item">
+      <div class="hist-top"><b>${o.order_id}</b><span class="badge ${sc}">${sl}</span></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px">${o.created_at} · ${o.count} поз. · <b style="color:var(--green)">${fmt(o.total)}</b></div>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+function sw(tab){
+  curTab = tab;
+  ["catalog","cart","history"].forEach(t => {
+    document.getElementById("t-"+t).classList.toggle("on", t===tab);
+    document.getElementById("p-"+t).classList.toggle("on", t===tab);
+  });
+  if(tab==="cart") renderCart();
+  if(tab==="history") renderHistory();
+}
+
+function openModal(){ document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+
+function submitOrder(){
+  const addr  = document.getElementById("m-addr").value;
+  const note  = document.getElementById("m-note").value;
+  const items = Object.values(cart);
+  const total = items.reduce((s,x) => s + x.price*x.qty, 0);
+  const count = items.reduce((s,x) => s + x.qty, 0);
+  const order = {
+    order_id: uid(), created_at: now(),
+    client_id: USER.id, client_name: USER.name,
+    firm: "G'ayrioddiy bozor",
+    items: items.map(i => ({
+      id: i.id, name: i.name, firm: i.firm,
+      code: i.code, unit: i.unit,
+      price: i.price, qty: i.qty
+    })),
+    total, count, address: addr, note, status: "pending"
+  };
+  if(tg && tg.sendData) tg.sendData(JSON.stringify(order));
+  orders.push(order);
+  cart = {}; badge();
+  document.getElementById("sinp").value = ""; srchQ = "";
+  closeModal(); renderCatalog();
+  const toast = document.getElementById("toast");
+  toast.style.display = "block";
+  setTimeout(() => { toast.style.display = "none"; sw("history"); }, 2000);
+}
+
+renderCatalog();
+</script>
+</body>
+</html>
